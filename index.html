@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#F6F1E7">
+<title>칸차라 3D 쇼룸</title>
+<meta name="description" content="남편의 목공소 CHANCHARA 가구를 3D 작업실에서 둘러보는 쇼룸. LP장, 2단 선반, 낮체어, X테이블, 라탄 수납함.">
+<link rel="stylesheet" href="assets/css/showroom.css">
+<link rel="preload" href="assets/vendor/three.min.js" as="script">
+</head>
+<body>
+
+<div id="stage" aria-hidden="true"></div>
+
+<!-- ───────────────────────── entry ───────────────────────── -->
+<section id="entry" class="veil entry">
+  <div class="entry-inner">
+    <header class="wordmark">
+      <span class="brand-en">CHANCHARA</span>
+      <span class="brand-ko">칸차라 목공소</span>
+    </header>
+
+    <div class="entry-copy">
+      <h1>작업실에<br>들어와 보세요</h1>
+      <p>작은 목공소에서 만든 가구 다섯 점을 3D 공간에 놓았습니다.<br>문을 열고, 앉아 보고, 천천히 둘러보세요.</p>
+    </div>
+
+    <form id="entryForm" class="entry-form" autocomplete="off">
+      <label class="field">
+        <span class="field-label">이름표</span>
+        <input id="guestName" name="guestName" type="text" maxlength="10" placeholder="이름 또는 닉네임" enterkeyhint="go">
+      </label>
+
+      <div class="swatch-row">
+        <span class="field-label">옷</span>
+        <div id="shirtSwatches" class="swatches" role="radiogroup" aria-label="옷 색"></div>
+        <span class="field-label">머리</span>
+        <div id="hairSwatches" class="swatches" role="radiogroup" aria-label="머리 색"></div>
+      </div>
+
+      <button id="enterBtn" class="btn btn-primary btn-enter" type="submit" disabled>
+        <span class="btn-label">들어가기</span>
+        <span class="btn-progress" aria-hidden="true"><i></i></span>
+      </button>
+      <p class="fineprint">이름과 색은 이 쇼룸에만 저장됩니다. 3D 모델은 실제 제품을 단순화한 것입니다.</p>
+    </form>
+  </div>
+  <div class="entry-side" aria-hidden="true">
+    <span class="side-rule"></span>
+    <span class="side-note">Woodworking studio<br>Seoul</span>
+  </div>
+</section>
+
+<!-- ───────────────────────── HUD ───────────────────────── -->
+<div id="hud" class="hud" hidden>
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="brand-en">CHANCHARA</span>
+      <span class="hud-sub">칸차라 목공소</span>
+    </div>
+    <nav class="hud-nav">
+      <button id="btnFurnitureList" class="btn btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="furnitureList" aria-label="가구 다섯 점 목록"><span class="nav-long">가구 다섯 점</span><span class="nav-short">가구</span></button>
+      <a id="btnInquiryTop" class="btn btn-ghost btn-sm" href="https://ig.me/m/harim.log" target="_blank" rel="noopener">구매 문의</a>
+    </nav>
+  </header>
+
+  <div id="furnitureList" class="list" hidden>
+    <p class="list-head">작업실 안의 가구</p>
+    <ol id="furnitureListItems"></ol>
+  </div>
+
+  <div id="nearCard" class="near-card" hidden>
+    <div class="near-text">
+      <span id="nearName" class="near-name">LP장</span>
+      <span id="nearHint" class="near-hint">가까이 있습니다</span>
+    </div>
+    <button id="nearOpen" class="btn btn-primary btn-sm" type="button">다뤄보기</button>
+  </div>
+
+  <div class="hud-bottom">
+    <div id="joystick" class="joystick" aria-hidden="true"><div class="stick"></div></div>
+    <p id="walkHint" class="walk-hint">WASD 또는 방향키로 걷고, 화면을 끌어 시점을 돌립니다</p>
+    <div class="hud-tools">
+      <button id="btnSand" class="btn btn-quiet" type="button">
+        <span>샌딩 체험</span><em class="badge">준비 중</em>
+      </button>
+      <button id="btnAvatar" class="btn btn-ghost btn-sm" type="button" aria-label="내 캐릭터 바꾸기">내 캐릭터</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────── furniture panel ───────────────────────── -->
+<aside id="panel" class="panel" hidden aria-live="polite">
+  <div class="panel-grip" aria-hidden="true"></div>
+  <button id="panelClose" class="panel-close" type="button" aria-label="닫기">×</button>
+
+  <p id="panelIndex" class="panel-index">01 / 05</p>
+  <h2 id="panelTitle" class="panel-title">LP장</h2>
+  <p id="panelDesc" class="panel-desc"></p>
+
+  <dl class="spec">
+    <div><dt>재료</dt><dd id="specWood">오크 원목</dd></div>
+    <div><dt>크기</dt><dd id="specSize">약 1500 × 420 × 780 mm</dd></div>
+  </dl>
+
+  <div id="panelActions" class="panel-actions"></div>
+
+  <div class="panel-links">
+    <button id="panelGallery" class="link-btn" type="button">실제 제품 사진 <span id="panelGalleryCount" class="count"></span></button>
+    <a id="panelInquiry" class="link-btn" href="https://ig.me/m/harim.log" target="_blank" rel="noopener">구매 문의 · 인스타그램 DM</a>
+  </div>
+
+  <p class="panel-note">치수·재질 표기는 3D 모델 기준 근사값입니다. 실제 제품과 다를 수 있습니다.</p>
+</aside>
+
+<!-- ───────────────────────── gallery ───────────────────────── -->
+<section id="gallery" class="veil gallery" hidden aria-modal="true" role="dialog" aria-label="제품 사진">
+  <div class="gallery-head">
+    <div>
+      <p id="galleryName" class="gallery-name">LP장</p>
+      <p id="galleryCountLabel" class="gallery-count">1 / 3</p>
+    </div>
+    <button id="galleryClose" class="gallery-close" type="button" aria-label="사진 닫기">닫기</button>
+  </div>
+  <div class="gallery-stage">
+    <button id="galleryPrev" class="gallery-arrow" type="button" aria-label="이전 사진">‹</button>
+    <figure class="gallery-figure">
+      <img id="galleryImage" alt="" decoding="async">
+      <figcaption id="galleryCaption"></figcaption>
+    </figure>
+    <button id="galleryNext" class="gallery-arrow" type="button" aria-label="다음 사진">›</button>
+  </div>
+  <div id="galleryDots" class="gallery-dots"></div>
+</section>
+
+<!-- ───────────────────────── overlay / toast ───────────────────────── -->
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<section id="loading" class="veil loading" hidden>
+  <div class="loading-inner">
+    <span class="brand-en">CHANCHARA</span>
+    <p id="loadingStage" class="loading-stage">작업실 문을 여는 중</p>
+    <div class="progress"><i id="progressBar"></i></div>
+    <p class="loading-pct"><span id="progressPct">0</span>%</p>
+  </div>
+</section>
+
+<section id="fatal" class="veil fatal" hidden>
+  <div class="fatal-inner">
+    <span class="brand-en">CHANCHARA</span>
+    <h2>3D 화면을 열지 못했습니다</h2>
+    <p>이 브라우저에서 WebGL을 사용할 수 없거나 연결이 끊겼습니다.<br>인스타그램 인앱 브라우저라면 오른쪽 위 메뉴에서 ‘Safari로 열기’를 눌러 주세요.</p>
+    <a class="btn btn-primary" href="https://ig.me/m/harim.log" target="_blank" rel="noopener">인스타그램 DM으로 문의</a>
+  </div>
+</section>
+
+<noscript>
+  <div style="position:fixed;inset:0;display:grid;place-items:center;background:#F6F1E7;padding:24px;text-align:center;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif">
+    <p>이 쇼룸은 자바스크립트와 WebGL이 필요합니다.<br>브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</p>
+  </div>
+</noscript>
+<!-- 평범한 <script>입니다(type="module" 아님). 피클 미니앱·인앱 웹뷰는 페이지를
+     opaque origin에서 열어 ES 모듈 import가 CORS로 막히기 때문에, 모든 스크립트는
+     일반 스크립트로 미리 묶어 둡니다. 원본은 assets/js/*.js, 묶는 도구는 tools/bundle.py. -->
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/js/tex-data.js"></script>
+<script src="assets/js/showroom.js"></script>
+<script>
+  // 3D 화면이 뜨지 않으면 빈 화면 대신 안내를 보여 줍니다.
+  setTimeout(function () {
+    if (window.__CHANCHARA || !document.getElementById('fatal')) return;
+    document.getElementById('loading').hidden = true;
+    document.getElementById('fatal').hidden = false;
+  }, 15000);
+</script>
+</body>
+</html>
